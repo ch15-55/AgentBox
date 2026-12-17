@@ -1,12 +1,48 @@
 # AgentBox
-[English](README_EN.md) · [快速启动](docs/quick-start.md) · [API](docs/api.md) · [真实压测](benchmarks/reports/review.md) · [验收记录](docs/acceptance.md)
 
-面向 AI Agent 的单机有状态 Python 执行沙箱。每个会话拥有一个独立的 Linux 容器和常驻解释器。在第一轮定义变量、函数或文件，下一轮可继续计算。核心功能无需大模型密钥。
+用 Go 管理一组常驻的 Python 解释器，给 AI Agent 提供多轮代码执行接口。每个会话独占一个 Docker 容器。第一次请求执行 `x = 100`，第二次请求执行 `print(x + 50)`，客户端就能通过 SSE 收到 `150`。换个会话，变量和文件互不共享。
 
-![Playground 真实浏览器联调](docs/screenshots/playground.png)
+[English](README_EN.md) · [本地启动](docs/quick-start.md) · [HTTP API](docs/api.md) · [压测报告](benchmarks/reports/review.md) · [原始记录](benchmarks/raw)
 
-## 跑一次多轮执行
-需要 Linux Docker Engine、Compose v2 和 Python 3.11+。在仓库根目录执行
+## 预热能省多少时间？
+
+按需创建容器时，第一次请求要等 Python 启动。AgentBox 提前启动容器，等解释器握手成功后才允许分配。**本机单并发测试中，创建会话的中位耗时从 218.37 ms 降到 6.66 ms。**
+
+| 测量区间 | 按需创建 | 从预热池分配 | 耗时降幅 |
+| --- | ---: | ---: | ---: |
+| 创建会话 P50 | 218.37 ms | **6.66 ms** | 96.95% |
+| 创建会话 P99 | 251.97 ms | **9.81 ms** | 96.11% |
+| 从创建到首段代码完成 P50 | 228.27 ms | **20.32 ms** | 91.10% |
+
+两种配置各跑 300 次，按 ABBAAB 分组，每组 100 次。600 次全部成功，预热组全部命中空闲容器。另一次[单并发长稳测试](benchmarks/reports/stability.md)持续 60.62 分钟，**2,400 轮创建、执行、删除全部成功**，12 组结束时均无待回收容器。
+
+预热省掉的是请求路径上的启动等待。单看首次代码执行，P50 从 9.30 ms 变为 13.37 ms。两个空闲容器合计占用约 20.32–20.72 MiB 内存。
+
+<details>
+<summary>测试环境、限流失败和复测条件</summary>
+
+v0.2.0，Windows 11，i7-14700HX，Docker Desktop 29.9.2，Go 1.25.5。以上延迟来自本地单用户实验。多用户争用、镜像大小和空闲池命中率都会影响结果。
+
+三并发共用一个账号时，初测 90 轮有 3 次删除请求收到 HTTP 429。保持服务端限流配置不变，在独立批次间增加 3 秒间隔，客户端对清理操作做有限重试，复测 135 轮全部通过。持续超额请求仍会被限流。
+
+[初测记录](benchmarks/raw/20261217T083932981989Z) · [复测记录](benchmarks/raw/20261217T084056695116Z) · [压测驱动](benchmarks/scripts/load.go) · [测量方法](docs/performance.md)
+
+</details>
+
+## 两个请求同时到达时
+
+| 场景 | 处理方式 | 源码 |
+| --- | --- | --- |
+| 多个用户争抢最后一个空闲容器 | 创建前先预留容量。容器就绪后只能被一个会话认领，用过的容器直接销毁。 | [预留](pool.go#L91) · [认领](pool.go#L155) · [并发测试](core_test.go#L20) |
+| 同一会话同时提交两段代码 | 先登记 FIFO 顺序，再写审计记录，避免数据库响应快的请求插队。每次只允许一个任务操作解释器。 | [入队](pool.go#L276) · [执行](execution.go#L120) |
+| 客户端取消请求 | 排队时只移除该任务。执行中取消、超时或断连时销毁容器，避免下次请求读到改了一半的状态。 | [执行控制](execution.go) · [会话状态图](docs/session-lifecycle.md) |
+| 重复上报执行结果 | 在同一笔 MySQL 事务中更新执行状态并写入用量记录。只有从排队或运行状态成功转出的任务才记账。 | [GORM 事务](store.go#L140) |
+
+[Redis Lua 令牌桶](store.go#L88)分别限制用户和 API Key 的请求速率。服务重启时会核对容器归属，清理遗留资源。已丢失的解释器状态无法恢复。
+
+## 本地跑一次
+
+需要 Docker 的 Linux 容器模式、Compose v2 和 Python 3.11+。示例直接调用执行接口，无需模型密钥。
 
 ```sh
 python scripts/setup.py
@@ -16,56 +52,22 @@ curl -fsS http://127.0.0.1:18080/readyz
 python examples/demo.py
 ```
 
-打开 [本机控制台](http://127.0.0.1:18080)，使用本机 .env 首次生成的 ADMIN_KEY。进入实验室，依次运行 x = 100 和 print(x + 50)。[curl 示例](docs/api.md) · [Python](examples/client.py) · [Go](examples/client.go) · [可选 Agent](examples/agent.py)
+首次启动请等待依赖就绪。打开[本机控制台](http://127.0.0.1:18080)，使用本地 `.env` 中的 `ADMIN_KEY` 登录。在实验室中运行两段代码，再切换到新会话试一次。
 
-## 一次请求如何运行
-```mermaid
-flowchart LR
- Web[React / Monaco] --> Go[Go HTTP + SSE]
- Agent --> Go
- Go --> Redis[Redis Lua 双桶]
- Go --> DB[(MySQL 审计)]
- Go --> Pool[预热池与限额]
- Pool --> Session[会话 FIFO]
- Session --> Attach[Docker Attach]
- Attach --> Runner[Python /work]
- Go --> Prometheus --> Grafana
-```
+![AgentBox 实验室中的 Python 代码和流式输出](docs/screenshots/playground.png)
 
-- 创建前预约容量，就绪后单向认领，执行过代码的容器永不回池。Creating → Ready → Bound ⇄ Running，异常后销毁并重试。[状态图](docs/session-lifecycle.md)
-- Go 端按字节和帧计数，实时流式输出。排队取消不影响正在执行的任务，运行中取消、超时或断连会废弃会话。
-- 启动核对归属签名，清理遗留容器并标记 Lost。重启会丢失解释器。
-- 默认半核、256 MiB 内存、32 进程、64 MiB 工作区。参数见 [配置](docs/configuration.md)。
+[Python 客户端](examples/client.py) · [Go 客户端](examples/client.go) · [可选的模型调用示例](examples/agent.py) · [Python Runner](runner/main.py)
 
-## 实测
-Windows 11、i7-14700HX、Go 1.25.5、Docker Desktop 29.9.2。本地单用户交替测试，冷启动与预热各 300 次，全部成功，B 全部命中。下表单位为毫秒。
+## 运行边界
 
-|指标|冷启动|预热|
-|---|---:|---:|
-|创建 P50|218.37|6.66|
-|创建 P95|244.24|8.63|
-|创建 P99|251.97|9.81|
-|创建到首段代码完成 P50|228.27|20.32|
-|已有解释器首次执行请求 P50|9.30|13.37|
+仅用于可信开发机上的受控实验。控制服务需要高权限 Docker socket，容器与宿主共享内核。**不要直接向公网开放任意代码执行接口。**
 
-两台空闲容器的内存快照合计约 20.32–20.72 MiB。预热将创建成本前移，单独执行阶段在本次测试中略慢。0.2.0 连续建销 60.62 分钟，2,400 轮全部成功，组末均无积压。混合负载初测有 3 次清理请求被限流，调整批次间隔后复测 135/135 通过。原始失败与复测分列。
-[实测报告](benchmarks/reports/review.md) · [长稳曲线与回收](benchmarks/reports/stability.md) · [方法和边界](docs/performance.md)
+[默认容器配置](runtime.go#L108)使用非 root 用户、禁网、只读根文件系统，限制为 0.5 核 CPU、256 MiB 内存、32 个 PID 和 64 MiB 临时工作区。详见[安全说明](docs/security.md)和[已知限制](docs/limitations.md)。
 
-Windows 原生 Race 三包 10 轮通过，真实集成测试全仓 Go 语句覆盖率 **84.97%**。本机可运行 .\scripts\verify.ps1 -WithIntegration 复核。[测试范围](docs/testing.md) · [证据](docs/evidence/windows-coverage.txt)
+## 测试与监控
 
-![控制台实测](docs/screenshots/dashboard.png)
+Windows 上三个 Go 包通过 10 轮 `go test -race`。启用 MySQL、Redis、真实容器与 HTTP 集成测试后，Go 语句覆盖率为 [84.97%（882/1,038）](docs/evidence/windows-coverage.txt)。复现步骤见[测试指南](docs/testing.md)和[验收记录](docs/acceptance.md)。
 
-## 工程导航
-|入口|用途|
-|---|---|
-|根目录 Go 文件|控制面、运行时、审计与测试|
-|runner / web|常驻解释器和七页控制台|
-|configs / migrations|监控、默认限额与数据库结构|
-|tests / benchmarks|端到端回归、A–G 驱动、原始结果|
-|[学习](docs/learning/01-go-basics.md) / [面试](docs/interview/project-introduction.md)|源码练习、80 题和简历材料|
+用 `docker compose --profile monitor up -d` 启动 Prometheus 和 [Grafana 看板](configs/grafana/dashboards/agentbox.json)，观察容器池状态、各操作 P95 耗时和 goroutine 数。用 `docker compose --profile monitor down` 停止服务并保留数据卷。
 
-执行 go test ./...、go vet ./... 和 go test -race ./...，完整验证见 [测试指南](docs/testing.md)。带监控运行 docker compose --profile monitor up -d。停止用 docker compose --profile monitor down，保留数据卷。
-
-**仅用于可信开发机上的受控实验。** Docker socket 权限很高，普通容器共享内核，不能保证公网任意代码安全。[安全说明](docs/security.md) · [已知限制](docs/limitations.md)
-
-后续优先做长时间稳定性实验、审计故障补偿与更强隔离运行时评估。
+![控制台中的会话和容器池状态](docs/screenshots/dashboard.png)
