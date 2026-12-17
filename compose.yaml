@@ -1,0 +1,50 @@
+name: agentbox
+services:
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.4}
+    environment:
+      MYSQL_DATABASE: agentbox
+      MYSQL_USER: agentbox
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD:?}
+    ports: ["127.0.0.1:13316:3306"]
+    volumes: ["db:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","127.0.0.1"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:16389:6379"]
+  api:
+    build: .
+    stop_grace_period: 35s
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_started}
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      INSTANCE_SECRET: ${INSTANCE_SECRET:?}
+      ADMIN_KEY: ${ADMIN_KEY:?}
+      DB_HOST: mysql:3306
+      REDIS: redis:6379
+      LISTEN: ":8080"
+      AB_PROFILE: ${AB_PROFILE:-0}
+      AB_ENABLED: ${AB_ENABLED:-true}
+    ports: ["127.0.0.1:18080:8080"]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock","./configs/config.example.yaml:/app/config.yaml:ro"]
+  prometheus:
+    profiles: [monitor]
+    image: prom/prometheus:v3.13.5
+    volumes: ["./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:19090:9090"]
+  grafana:
+    profiles: [monitor]
+    image: grafana/grafana:12.4.2
+    environment:
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+    volumes: ["./configs/grafana/datasources:/etc/grafana/provisioning/datasources:ro", "./configs/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro"]
+    ports: ["127.0.0.1:13000:3000"]
+volumes:
+  db: {}

@@ -1,0 +1,9 @@
+goos: windows
+goarch: amd64
+pkg: agentbox
+cpu: Intel(R) Core(TM) i7-14700HX
+BenchmarkFrame-28    	  116025	      3009 ns/op	    4824 B/op	      15 allocs/op
+BenchmarkFrame-28    	  119144	      3039 ns/op	    4824 B/op	      15 allocs/op
+BenchmarkFrame-28    	  117682	      3061 ns/op	    4824 B/op	      15 allocs/op
+PASS
+ok  	agentbox	1.274s

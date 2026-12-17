@@ -1,0 +1,260 @@
+{
+  "title": "AgentBox",
+  "uid": "agentbox",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Pool",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "agentbox_pool{state!~\"Hits|Misses\"}",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Events / s",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(agentbox_events_total[1m])",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "P95 · s",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95,sum by(le,op)(rate(agentbox_seconds_bucket[2m])))",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Goroutines",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "go_goroutines",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Resident bytes",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "process_resident_memory_bytes",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "CPU cores",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(process_cpu_seconds_total[1m])",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Sandbox memory · bytes",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "agentbox_sandbox_sample{field=\"memory_bytes\"}",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Errors & recovery · per second",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum by(event) (rate(agentbox_events_total{event!=\"completed\"}[2m]))",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "HTTP responses · per second",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum by(status) (rate(agentbox_http_total[2m]))",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Queue & active",
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "agentbox_pool{state=~\"Queued|Active\"}",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Go heap · bytes",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "go_memstats_heap_alloc_bytes",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Warm hit fraction",
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "delta(agentbox_pool{state=\"Hits\"}[2m]) / ignoring(state) clamp_min(sum without(state)(delta(agentbox_pool{state=~\"Hits|Misses\"}[2m])),1)",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "type": "prometheus",
+        "uid": "agentbox"
+      }
+    }
+  ]
+}

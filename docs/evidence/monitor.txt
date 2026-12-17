@@ -1,0 +1,1 @@
+PASS Prometheus up, Grafana dashboard and datasource

@@ -1,0 +1,12 @@
+**
+!*.go
+!go.mod
+!go.sum
+!web/
+!web/**
+web/node_modules/
+web/dist/
+!docs/
+!docs/openapi.yaml
+.env
+web/.env*

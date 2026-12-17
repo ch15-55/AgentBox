@@ -1,0 +1,11 @@
+.tools/
+.env
+node_modules/
+dist/
+__pycache__/
+*.exe
+config.yaml
+agentbox
+
+/AgentBox-source.zip
+benchmarks/scripts/load-*.bin

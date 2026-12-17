@@ -1,0 +1,419 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AgentBox",
+    "version": "0.1.0"
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "GET /healthz",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "summary": "GET /readyz",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "summary": "GET /metrics",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "get": {
+        "summary": "GET sessions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "POST sessions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/sessions/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "GET sessions/{id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "DELETE sessions/{id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/sessions/{id}/executions": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "POST sessions/{id}/executions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "timeout_ms": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/execute-stream": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "POST sessions/{id}/execute-stream",
+        "responses": {
+          "200": {
+            "description": "text/event-stream"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "timeout_ms": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/executions": {
+      "get": {
+        "summary": "GET executions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/executions/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "GET executions/{id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/executions/{id}/cancel": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "POST executions/{id}/cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "summary": "GET dashboard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/usage": {
+      "get": {
+        "summary": "GET usage",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/api-keys": {
+      "get": {
+        "summary": "GET api-keys",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "POST api-keys",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Hours": {
+                    "type": "integer"
+                  },
+                  "Owner": {
+                    "type": "string"
+                  },
+                  "Scope": {
+                    "enum": [
+                      "read",
+                      "execute"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/api-keys/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "summary": "DELETE api-keys/{id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "code, message, request_id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    }
+  }
+}

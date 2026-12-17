@@ -1,0 +1,1 @@
+PASS local model protocol fixture, real sandbox, result and cleanup

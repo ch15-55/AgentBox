@@ -1,0 +1,5 @@
+requests>=2.32,<3
+matplotlib>=3.9,<4
+psutil>=6,<8
+playwright>=1.49,<2
+PyYAML>=6,<7

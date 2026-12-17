@@ -1,0 +1,75 @@
+ok  	agentbox	13.268s	coverage: 85.1% of statements
+ok  	agentbox/benchmarks/scripts	2.105s	coverage: 84.1% of statements
+ok  	agentbox/examples	1.583s	coverage: 87.5% of statements
+agentbox/api.go:23:				observe		100.0%
+agentbox/api.go:24:				reply		50.0%
+agentbox/api.go:29:				fail		100.0%
+agentbox/api.go:33:				decode		100.0%
+agentbox/api.go:36:				health		100.0%
+agentbox/api.go:44:				list		90.9%
+agentbox/api.go:58:				dashboard	75.8%
+agentbox/api.go:104:				api		84.4%
+agentbox/benchmarks/scripts/load.go:37:		elapsed		100.0%
+agentbox/benchmarks/scripts/load.go:38:		call		83.3%
+agentbox/benchmarks/scripts/load.go:61:		open		87.5%
+agentbox/benchmarks/scripts/load.go:72:		remove		100.0%
+agentbox/benchmarks/scripts/load.go:81:		execute		86.7%
+agentbox/benchmarks/scripts/load.go:148:	main		0.0%
+agentbox/benchmarks/scripts/load.go:159:	run		92.2%
+agentbox/config.go:24:				configure	89.5%
+agentbox/config.go:53:				id		100.0%
+agentbox/config.go:59:				env		75.0%
+agentbox/examples/client.go:15:			Do		87.5%
+agentbox/execution.go:13:			event		88.9%
+agentbox/execution.go:27:			execute		80.9%
+agentbox/main.go:18:				main		0.0%
+agentbox/main.go:24:				serve		84.9%
+agentbox/main.go:181:				closeResource	50.0%
+agentbox/metrics.go:19:				Unwrap		100.0%
+agentbox/metrics.go:20:				WriteHeader	100.0%
+agentbox/metrics.go:21:				instrument	100.0%
+agentbox/metrics.go:31:				sampleSandboxes	100.0%
+agentbox/pool.go:59:				move		81.8%
+agentbox/pool.go:77:				counts		100.0%
+agentbox/pool.go:91:				reserve		100.0%
+agentbox/pool.go:104:				destroy		81.8%
+agentbox/pool.go:134:				create		100.0%
+agentbox/pool.go:155:				claim		87.5%
+agentbox/pool.go:178:				acquire		74.2%
+agentbox/pool.go:224:				expired		100.0%
+agentbox/pool.go:228:				maintain	85.2%
+agentbox/pool.go:267:				find		100.0%
+agentbox/pool.go:276:				enqueue		100.0%
+agentbox/runtime.go:43:				labels		100.0%
+agentbox/runtime.go:48:				owned		100.0%
+agentbox/runtime.go:59:				reconcile	85.7%
+agentbox/runtime.go:81:				remove		84.2%
+agentbox/runtime.go:108:			host		100.0%
+agentbox/runtime.go:113:			start		83.3%
+agentbox/runtime.go:142:			health		83.3%
+agentbox/runtime.go:160:			stats		75.0%
+agentbox/runtime.go:172:			run		80.0%
+agentbox/runtime.go:180:			receive		92.6%
+agentbox/store.go:57:				digest		100.0%
+agentbox/store.go:58:				setting		66.7%
+agentbox/store.go:64:				must		50.0%
+agentbox/store.go:69:				initStore	93.8%
+agentbox/store.go:100:				allow		100.0%
+agentbox/store.go:104:				valid		100.0%
+agentbox/store.go:107:				auth		75.0%
+agentbox/store.go:129:				finish		86.7%
+total:						(statements)	85.1%
+agentbox                                757/ 890  85.06%
+agentbox/api.go                         160/ 191  83.77%
+agentbox/benchmarks/scripts             111/ 132  84.09%
+agentbox/benchmarks/scripts/load.go     111/ 132  84.09%
+agentbox/config.go                       24/  27  88.89%
+agentbox/examples                        14/  16  87.50%
+agentbox/examples/client.go              14/  16  87.50%
+agentbox/execution.go                   131/ 161  81.37%
+agentbox/main.go                        108/ 132  81.82%
+agentbox/metrics.go                      24/  24 100.00%
+agentbox/pool.go                        158/ 178  88.76%
+agentbox/runtime.go                     105/ 121  86.78%
+agentbox/store.go                        47/  56  83.93%
+total                                   882/1038  84.97%

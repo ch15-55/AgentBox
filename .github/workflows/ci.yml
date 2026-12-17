@@ -1,0 +1,42 @@
+name: AgentBox
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test ./... && go test -race ./...
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.7.2
+      - run: npm ci && npm run build
+        working-directory: web
+      - run: python tests/runner_test.py && make up
+      - run: curl --retry 20 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:18080/readyz
+      - run: make test-integration
+      - if: always()
+        run: docker compose down
+
+  windows-race:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+      - run: go test -race -count=10 ./...
